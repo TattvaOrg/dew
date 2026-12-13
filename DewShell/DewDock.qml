@@ -695,13 +695,13 @@ Scope {
             { id: "bluetooth",  sec: 1, name: "Bluetooth",       wg: "bluetooth",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "devices pair headphones mouse keyboard" },
             { id: "network",    sec: 1, name: "Network",         wg: "ethernet",   c1: "#3D9BFF", c2: "#0A6CFF", keys: "ethernet ip address vpn tailscale connection" },
             // 2 · System
-            { id: "general",    sec: 2, name: "General",         glyph: "behavior", c1: "#8E8E93", c2: "#636366", keys: "language shell enable disable dock menu bar panel show hide off on" },
+            { id: "general",    sec: 2, name: "General",         glyph: "behavior", c1: "#8E8E93", c2: "#636366", keys: "language setting ui scale update" },
             { id: "appearance", sec: 2, name: "Appearance",      glyph: "appearance", c1: "#3A3A3C", c2: "#1C1C1E", keys: "theme dark light auto mode accent color glass liquid apple style blur font spotlight top bar menus" },
             { id: "wallpaper",  sec: 2, name: "Wallpaper",       glyph: "wallpaper", c1: "#5AC8FA", c2: "#007AFF", keys: "wallpaper background picture image video animated live motion desktop dynamic" },
             { id: "displays",   sec: 2, name: "Displays",        wg: "sun",        c1: "#3D9BFF", c2: "#0A6CFF", keys: "brightness night shift monitor resolution refresh scale" },
             { id: "battery",    sec: 2, name: "Battery",         wg: "bolt",       c1: "#4CD964", c2: "#28A745", keys: "power energy charge profile performance game mode gaming fullscreen" },
             // 3 · Desktop
-            { id: "dock",       sec: 3, name: "Desktop & Dock",  glyph: "dock",     c1: "#2C2C2E", c2: "#1C1C1E", keys: "size icon magnification zoom spacing margin distance corner radius round square edge hide auto labels indicators bounce trash monitor preview app switcher alt tab" },
+            { id: "dock",       sec: 3, name: "Desktop & Dock",  glyph: "dock",     c1: "#2C2C2E", c2: "#1C1C1E", keys: "enable disable show hide off on size icon magnification zoom spacing margin distance corner radius round square edge auto labels indicators bounce trash monitor preview app switcher alt tab" },
             { id: "menubar",    sec: 3, name: "Top Bar",         glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "top bar menu bar enable show hide transparent panel bar height clock date seconds 24 hour battery tray search spotlight week monday style liquid bluetooth screenshots" },
             { id: "controlcenter", sec: 3, name: "Control Center", wg: "cc",       c1: "#8E8E93", c2: "#636366", keys: "modules tiles controls" },
             { id: "widgets",    sec: 3, name: "Widgets",         glyph: "widgets",  c1: "#FF9F0A", c2: "#FF7A00", keys: "desktop widgets weather clock calendar player image photo add remove arrange edit size temperature fahrenheit celsius city location" },
@@ -1567,19 +1567,23 @@ Scope {
                     }
                 }
 
-                SLabel { t: pal; header: true; text: I18n.tr("Shell") }
                 SCard {
                     t: pal
                     SRow {
                         t: pal
-                        title: I18n.tr("Dock")
-                        subtitle: I18n.tr("Show the Dock at the bottom of the screen")
-                        SSwitch { t: pal; checked: root.dockEnabled; onToggled: v => root.dockEnabled = v }
+                        title: I18n.tr("Setting UI scale")
+                        subtitle: I18n.tr("Scales only the inner Settings UI without changing the window or menu bar (") + Math.round((root.bar ? root.bar.uiScale : 0.9) * 100) + "%)"
+                        SSlider {
+                            id: scaleSlider
+                            t: pal; from: 0.5; to: 1.25; stepSize: 0.05
+                            resetValue: 0.90
+                            value: root.bar ? root.bar.uiScaleManual : 0.90
+                            leftLabel: I18n.tr("Smaller"); rightLabel: I18n.tr("Larger")
+                            onMoved: v => {
+                                if (root.bar) root.bar.uiScaleManual = Math.round(v * 100) / 100;
+                            }
+                        }
                     }
-                }
-                SLabel {
-                    t: pal
-                    text: I18n.tr("If you turn off the Dock and Top Bar, reopen this window with:  qs -c DewShell ipc call settings open")
                 }
 
                 SCard {
@@ -1706,21 +1710,6 @@ Scope {
                             t: pal
                             checked: root.bar ? root.bar.uiScaleAuto : true
                             onToggled: v => { if (root.bar) root.bar.uiScaleAuto = v; }
-                        }
-                    }
-                    SRow {
-                        t: pal
-                        title: I18n.tr("Setting UI scale")
-                        subtitle: I18n.tr("Scales only the inner Settings UI without changing the window or menu bar (") + Math.round((root.bar ? root.bar.uiScale : 0.9) * 100) + "%)"
-                        SSlider {
-                            id: scaleSlider
-                            t: pal; from: 0.5; to: 1.25; stepSize: 0.05
-                            resetValue: 0.90
-                            value: root.bar ? root.bar.uiScaleManual : 0.90
-                            leftLabel: I18n.tr("Smaller"); rightLabel: I18n.tr("Larger")
-                            onMoved: v => {
-                                if (root.bar) root.bar.uiScaleManual = Math.round(v * 100) / 100;
-                            }
                         }
                     }
                 }
@@ -2101,6 +2090,16 @@ Scope {
                     ? root.drizzleConfig.low_ram_options
                     : DC.defaultLowRamOptions()
                 readonly property bool isLowRam: !!(root.drizzleConfig && root.drizzleConfig.low_ram_mode)
+
+                SCard {
+                    t: pal
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Dock")
+                        subtitle: I18n.tr("Show the Dock at the bottom of the screen")
+                        SSwitch { t: pal; checked: root.dockEnabled; onToggled: v => root.dockEnabled = v }
+                    }
+                }
 
                 // ── Multi-Bar Management ──
                 SLabel { t: pal; header: true; text: I18n.tr("Dock Bars") }

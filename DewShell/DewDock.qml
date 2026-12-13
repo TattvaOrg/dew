@@ -703,7 +703,7 @@ Scope {
             { id: "battery",    sec: 2, name: "Battery",         wg: "bolt",       c1: "#4CD964", c2: "#28A745", keys: "power energy charge profile performance game mode gaming fullscreen" },
             // 3 · Desktop
             { id: "dock",       sec: 3, name: "Desktop & Dock",  glyph: "dock",     c1: "#2C2C2E", c2: "#1C1C1E", keys: "size icon magnification zoom spacing margin distance corner radius round square edge hide auto labels indicators bounce trash monitor preview app switcher alt tab" },
-            { id: "menubar",    sec: 3, name: "Menu Bar",        glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "panel bar height clock date seconds 24 hour battery tray search spotlight week monday style liquid bluetooth screenshots" },
+            { id: "menubar",    sec: 3, name: "Top Bar",         glyph: "menubar",  c1: "#3D9BFF", c2: "#0A6CFF", keys: "top bar menu bar enable show hide transparent panel bar height clock date seconds 24 hour battery tray search spotlight week monday style liquid bluetooth screenshots" },
             { id: "controlcenter", sec: 3, name: "Control Center", wg: "cc",       c1: "#8E8E93", c2: "#636366", keys: "modules tiles controls" },
             { id: "widgets",    sec: 3, name: "Widgets",         glyph: "widgets",  c1: "#FF9F0A", c2: "#FF7A00", keys: "desktop widgets weather clock calendar player image photo add remove arrange edit size temperature fahrenheit celsius city location" },
             // 4 · Notifications & Sound
@@ -1577,20 +1577,10 @@ Scope {
                         subtitle: I18n.tr("Show the Dock at the bottom of the screen")
                         SSwitch { t: pal; checked: root.dockEnabled; onToggled: v => root.dockEnabled = v }
                     }
-                    SRow {
-                        t: pal
-                        title: I18n.tr("Menu Bar")
-                        subtitle: I18n.tr("Show the panel at the top of the screen. Spotlight, Control Center and the calendar belong to it.")
-                        SSwitch {
-                            t: pal
-                            checked: root.bar ? root.bar.barEnabled : true
-                            onToggled: v => { if (root.bar) root.bar.barEnabled = v; }
-                        }
-                    }
                 }
                 SLabel {
                     t: pal
-                    text: I18n.tr("If you turn both off, reopen this window with:  qs -c DewShell ipc call settings open")
+                    text: I18n.tr("If you turn off the Dock and Top Bar, reopen this window with:  qs -c DewShell ipc call settings open")
                 }
 
                 SCard {
@@ -1625,7 +1615,7 @@ Scope {
             }
         }
 
-        // ── Menu Bar ──
+        // ── Top Bar ──
         Component {
             id: paneMenuBar
             Column {
@@ -1635,7 +1625,21 @@ Scope {
                     t: pal
                     SRow {
                         t: pal
-                        title: I18n.tr("Menu Bar style")
+                        title: I18n.tr("Top Bar")
+                        subtitle: I18n.tr("Show the panel at the top of the screen. Spotlight, Control Center and the calendar belong to it.")
+                        SSwitch {
+                            t: pal
+                            checked: root.bar ? root.bar.barEnabled : true
+                            onToggled: v => { if (root.bar) root.bar.barEnabled = v; }
+                        }
+                    }
+                }
+
+                SCard {
+                    t: pal
+                    SRow {
+                        t: pal
+                        title: I18n.tr("Top Bar style")
                         subtitle: (root.bar && root.bar.barStyle === "liquid" && root.bar.glassState === "failed")
                                   ? I18n.tr("Liquid Glass couldn't start (install qt6-shadertools)")
                                   : I18n.tr("Style of the menus and popovers")
@@ -1650,11 +1654,22 @@ Scope {
                     SRow {
                         t: pal
                         title: I18n.tr("Liquid Glass bar")
-                        subtitle: I18n.tr("The menu bar strip itself is Liquid Glass, refracting the wallpaper and windows under it (needs Liquid Glass style)")
+                        subtitle: I18n.tr("The top bar strip itself is Liquid Glass, refracting the wallpaper and windows under it (needs Liquid Glass style)")
                         SSwitch {
                             t: pal
                             checked: root.bar ? root.bar.barGlass : true
                             onToggled: v => { if (root.bar) root.bar.barGlass = v; }
+                        }
+                    }
+                    SRow {
+                        t: pal
+                        visible: root.transparentMode
+                        title: I18n.tr("Transparent Top Bar")
+                        subtitle: I18n.tr("Keep the Top Bar transparent when Transparent mode is enabled in Appearance")
+                        SSwitch {
+                            t: pal
+                            checked: root.transparentBar
+                            onToggled: v => root.setLook("transparentBar", v)
                         }
                     }
                 }
@@ -1663,7 +1678,7 @@ Scope {
                     t: pal
                     SRow {
                         t: pal
-                        title: I18n.tr("Menu Bar size")
+                        title: I18n.tr("Top Bar size")
                         subtitle: I18n.tr("Scales the bar, its widgets, the menus and the Control Center; the left and right groups stay tucked into the screen corners")
                         SSlider {
                             id: barSizeSlider
@@ -1714,7 +1729,7 @@ Scope {
                     t: pal
                     SRow {
                         t: pal
-                        title: I18n.tr("Menu Bar logo")
+                        title: I18n.tr("Top Bar logo")
                         subtitle: I18n.tr("Choose the Arch mark, Apple logo, or a custom image")
                         SSegmented {
                             t: pal
@@ -2718,16 +2733,6 @@ Scope {
                             t: pal
                             checked: root.transparentWidgets
                             onToggled: v => root.transparentWidgets = v
-                        }
-                    }
-                    SRow {
-                        t: pal
-                        visible: root.transparentMode
-                        title: I18n.tr("Menu Bar")
-                        SSwitch {
-                            t: pal
-                            checked: root.transparentBar
-                            onToggled: v => root.setLook("transparentBar", v)
                         }
                     }
                     SRow {
@@ -4955,6 +4960,7 @@ Scope {
             appearanceMode = bar.appearanceMode;
         }
         if (pane !== undefined && pane !== "") {
+            if (pane === "topbar") pane = "menubar";
             for (var i = 0; i < prefsWindow.panes.length; i++)
                 if (prefsWindow.panes[i].id === pane) { prefsWindow.go(i); break; }
         }

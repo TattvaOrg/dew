@@ -17,6 +17,7 @@
 
 ---
 
+<img width="1366" height="768" alt="Screenshot from 2026-12-20 13-23-16" src="https://github.com/user-attachments/assets/9f89414c-5154-428a-8eda-a97fa1eeced4" />
 <img width="1362" height="767" alt="overview" src="https://github.com/user-attachments/assets/bfe3477b-7d04-4753-a8f3-ecaf47c6bb4f" />
 <img width="1365" height="768" alt="Screenshot from 2026-12-19 00-19-09" src="https://github.com/user-attachments/assets/e52ce8bc-7e08-4711-90ae-4e9fd87ed4db" />
 
